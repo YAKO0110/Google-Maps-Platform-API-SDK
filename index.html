@@ -1,0 +1,2668 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Maps Platform API / SDK 互動查詢手冊</title>
+  <style>
+    /* ===== 設計變數（淺色 / 深色模式） ===== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-header: #ffffff;
+      --bg-modal: #ffffff;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --primary-soft: #e8f0fe;
+      --primary-text: #1967d2;
+
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-text: #b45309;
+      --amber-strong: #f59e0b;
+
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #6ee7b7;
+      --emerald-text: #047857;
+      --emerald-strong: #10b981;
+
+      --purple-bg: #f5f3ff;
+      --purple-border: #c4b5fd;
+      --purple-text: #6d28d9;
+
+      --rose-bg: #fff1f2;
+      --rose-border: #fda4af;
+      --rose-text: #be123c;
+
+      --cyan-bg: #ecfeff;
+      --cyan-border: #67e8f9;
+      --cyan-text: #0e7490;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.16);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-pill: 9999px;
+    }
+
+    html.dark {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --bg-subtle: #0f172a;
+      --bg-header: #1e293b;
+      --bg-modal: #1e293b;
+      --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --border-strong: #475569;
+
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --primary-text: #93c5fd;
+
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.45);
+      --amber-text: #fcd34d;
+
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.45);
+      --emerald-text: #6ee7b7;
+
+      --purple-bg: rgba(139, 92, 246, 0.16);
+      --purple-border: rgba(139, 92, 246, 0.45);
+      --purple-text: #c4b5fd;
+
+      --rose-bg: rgba(244, 63, 94, 0.16);
+      --rose-border: rgba(244, 63, 94, 0.45);
+      --rose-text: #fda4af;
+
+      --cyan-bg: rgba(6, 182, 212, 0.16);
+      --cyan-border: rgba(6, 182, 212, 0.45);
+      --cyan-text: #67e8f9;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ===== 基礎重設 ===== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    svg {
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ===== 頁首區 Header ===== */
+    .site-header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      padding: 20px 0 0;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      flex: 1 1 320px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1a73e8, #0d9488);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(26, 115, 232, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .brand-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .stat-badge strong {
+      color: var(--text-main);
+    }
+
+    .stat-badge.amber {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .stat-badge.emerald {
+      background: var(--emerald-bg);
+      color: var(--emerald-text);
+      border-color: var(--emerald-border);
+    }
+
+    /* ===== 按鈕共用樣式 ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      border-color: transparent;
+    }
+
+    .btn-soft:hover {
+      filter: brightness(0.96);
+    }
+
+    .btn-danger {
+      background: var(--rose-bg);
+      color: var(--rose-text);
+      border-color: var(--rose-border);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-icon {
+      padding: 8px;
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* ===== 分頁導覽 Tabs ===== */
+    .tabs-nav {
+      display: flex;
+      gap: 4px;
+      margin-top: 18px;
+      overflow-x: auto;
+      padding-bottom: 1px;
+      scrollbar-width: none;
+    }
+
+    .tabs-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* ===== 主內容區 ===== */
+    main {
+      flex: 1;
+      padding: 20px 0 48px;
+    }
+
+    /* ===== 綜合範例快速入口列 ===== */
+    .quick-entry-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .quick-entry-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .quick-entry-body {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+    }
+
+    .quick-entry-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .quick-entry-link:hover {
+      border-color: var(--primary);
+      color: var(--primary-text);
+      background: var(--primary-soft);
+    }
+
+    /* ===== 搜尋與篩選工具列 ===== */
+    .toolbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 280px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+      background: var(--bg-card);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 50%;
+    }
+
+    .search-clear:hover {
+      color: var(--text-main);
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-subtle);
+    }
+
+    .view-toggle button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .view-toggle button.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chip-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .chip {
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .chip.amber.active {
+      background: var(--amber-strong);
+      border-color: var(--amber-strong);
+      color: #111827;
+    }
+
+    .chip.emerald.active {
+      background: var(--emerald-strong);
+      border-color: var(--emerald-strong);
+      color: #ffffff;
+    }
+
+    .filter-summary {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ===== 卡片檢視 ===== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .api-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .api-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .api-card.selected {
+      border-color: var(--emerald-strong);
+      box-shadow: 0 0 0 1px var(--emerald-strong);
+    }
+
+    .api-card.oauth-card {
+      border-top: 3px solid var(--amber-strong);
+    }
+
+    .card-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badges-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-cat {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      border-color: transparent;
+    }
+
+    .badge-apikey {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    .badge-oauth {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-color: var(--amber-border);
+    }
+
+    .badge-demo {
+      background: var(--emerald-bg);
+      color: var(--emerald-text);
+      border-color: var(--emerald-border);
+    }
+
+    .badge-tag {
+      background: var(--purple-bg);
+      color: var(--purple-text);
+      border-color: var(--purple-border);
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .checkbox-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .card-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .card-meta {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-size: 0.79rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-meta-row strong {
+      color: var(--text-main);
+    }
+
+    .card-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .link-pill:hover {
+      border-color: var(--primary);
+      filter: brightness(0.96);
+    }
+
+    .card-footer {
+      padding: 10px 16px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ===== 精簡表格檢視 ===== */
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+
+    table.api-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1020px;
+      font-size: 0.82rem;
+    }
+
+    table.api-table th {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.api-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      color: var(--text-secondary);
+    }
+
+    table.api-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.api-table tr:hover td {
+      background: var(--bg-subtle);
+    }
+
+    .print-url-text {
+      display: none;
+      font-size: 7.5pt;
+      color: #1d4ed8;
+      word-break: break-all;
+      margin-top: 2px;
+    }
+
+    /* ===== 綜合範例與搭配組合卡片 ===== */
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 18px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feature-card h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: var(--text-main);
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .sub-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sub-chip {
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sub-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+
+    .feature-actions {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin: 26px 0 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== 金鑰清單與安全檢核 ===== */
+    .warning-banner {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-left: 5px solid var(--amber-strong);
+      color: var(--amber-text);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .warning-banner strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.92rem;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .selected-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .selected-row.oauth {
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin: 10px 0 16px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1a73e8, #10b981);
+      border-radius: var(--radius-pill);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .security-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .security-item.checked {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+    }
+
+    .security-item input {
+      margin-top: 3px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--emerald-strong);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ===== 詳細資訊彈窗 Modal ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-dialog {
+      background: var(--bg-modal);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.9rem;
+    }
+
+    .modal-section {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .modal-section-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .modal-link-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    .modal-link-url {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-top: 2px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ===== 空狀態 ===== */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-muted);
+    }
+
+    /* ===== Toast 提示 ===== */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 2000;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    html.dark .toast {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== 頁尾 ===== */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 16px 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ===== 手機響應式 ===== */
+    @media (max-width: 640px) {
+      .cards-grid,
+      .section-grid {
+        grid-template-columns: 1fr;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .btn {
+        font-size: 0.8rem;
+        padding: 7px 11px;
+      }
+    }
+
+    /* ===== A4 橫向列印優化樣式 ===== */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 8.5pt !important;
+        line-height: 1.35 !important;
+      }
+      .no-print,
+      .tabs-nav,
+      .quick-entry-box,
+      .toolbar,
+      .header-actions,
+      .cards-grid,
+      .modal-overlay,
+      .toast,
+      footer {
+        display: none !important;
+      }
+      .site-header {
+        box-shadow: none !important;
+        border-bottom: 2px solid #111827 !important;
+        padding-bottom: 8px !important;
+        margin-bottom: 10px !important;
+      }
+      #tab-overview {
+        display: block !important;
+      }
+      #tab-combos,
+      #tab-samples,
+      #tab-checklist {
+        display: none !important;
+      }
+      #tableViewContainer {
+        display: block !important;
+        overflow: visible !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      table.api-table {
+        min-width: 0 !important;
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+      table.api-table thead {
+        display: table-header-group !important;
+      }
+      table.api-table tr {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      table.api-table th,
+      table.api-table td {
+        border: 1px solid #cbd5e1 !important;
+        padding: 4px 6px !important;
+        color: #111827 !important;
+        background: #ffffff !important;
+        font-size: 7.5pt !important;
+      }
+      table.api-table th {
+        background: #f1f5f9 !important;
+        font-weight: 700 !important;
+      }
+      .print-col-hide {
+        display: none !important;
+      }
+      .print-url-text {
+        display: block !important;
+      }
+      .link-pill {
+        background: transparent !important;
+        padding: 0 !important;
+        color: #111827 !important;
+        font-weight: 600 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG 圖示共用定義 -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="ic-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+        <line x1="8" y1="2" x2="8" y2="18"></line>
+        <line x1="16" y1="6" x2="16" y2="22"></line>
+      </symbol>
+      <symbol id="ic-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <line x1="10" y1="14" x2="21" y2="3"></line>
+      </symbol>
+      <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </symbol>
+      <symbol id="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </symbol>
+      <symbol id="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </symbol>
+      <symbol id="ic-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+        <rect x="6" y="14" width="12" height="8"></rect>
+      </symbol>
+      <symbol id="ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </symbol>
+      <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </symbol>
+      <symbol id="ic-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </symbol>
+      <symbol id="ic-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect>
+      </symbol>
+      <symbol id="ic-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        <line x1="3" y1="9" x2="21" y2="9"></line>
+        <line x1="3" y1="15" x2="21" y2="15"></line>
+        <line x1="9" y1="3" x2="9" y2="21"></line>
+      </symbol>
+      <symbol id="ic-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+        <line x1="12" y1="9" x2="12" y2="13"></line>
+        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- 頁首區 -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="24" height="24"><use href="#ic-map"></use></svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Google Maps Platform API / SDK 互動查詢手冊</h1>
+            <p class="brand-subtitle">收錄 32 項服務之核心功能、應用場景、驗證限制與官方範例 / Demo 連結</p>
+          </div>
+        </div>
+
+        <div class="header-actions no-print">
+          <button class="btn btn-soft" onclick="switchTab('checklist')">
+            <span>我的金鑰清單</span>
+            <span class="badge-count" id="headerCountBadge">0</span>
+          </button>
+          <button class="btn" onclick="handlePrint()">
+            <svg width="16" height="16"><use href="#ic-print"></use></svg>
+            <span>A4 列印 / PDF</span>
+          </button>
+          <button class="btn btn-icon" id="themeBtn" onclick="toggleTheme()" aria-label="切換深色或淺色模式" title="切換深色 / 淺色模式">
+            <svg width="18" height="18" id="themeIconMoon"><use href="#ic-moon"></use></svg>
+            <svg width="18" height="18" id="themeIconSun" class="hidden"><use href="#ic-sun"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 統計徽章 -->
+      <div class="stats-row">
+        <span class="stat-badge"><strong>32</strong> 項服務</span>
+        <span class="stat-badge"><strong>7</strong> 大分類</span>
+        <span class="stat-badge emerald"><strong>3</strong> 大綜合範例入口</span>
+        <span class="stat-badge amber"><strong>3</strong> 項僅 OAuth 2.0</span>
+      </div>
+
+      <!-- 四大分頁導覽 -->
+      <nav class="tabs-nav no-print" aria-label="功能分頁">
+        <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">
+          全部 API 總覽（32 項）
+        </button>
+        <button class="tab-btn" data-tab="samples" onclick="switchTab('samples')">
+          綜合範例與 Demo Key
+        </button>
+        <button class="tab-btn" data-tab="combos" onclick="switchTab('combos')">
+          實務搭配組合（3 套）
+        </button>
+        <button class="tab-btn" data-tab="checklist" onclick="switchTab('checklist')">
+          我的金鑰清單與安全檢核
+          <span class="badge-count" id="tabCountBadge">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主內容 -->
+  <main class="container">
+    <!-- 分頁 1：全部 API 總覽 -->
+    <section id="tab-overview">
+      <!-- 可收合綜合範例快速入口列 -->
+      <div class="quick-entry-box no-print">
+        <div class="quick-entry-header" onclick="toggleQuickEntry()">
+          <span>綜合範例快速入口（推薦先逛）</span>
+          <span id="quickEntryToggleText">收合 ▲</span>
+        </div>
+        <div class="quick-entry-body" id="quickEntryBody">
+          <a class="quick-entry-link" href="https://github.com/googlemaps-samples/reference-solutions" target="_blank" rel="noopener noreferrer">
+            <span>reference-solutions（多框架完整範例庫）</span>
+            <svg width="13" height="13"><use href="#ic-ext"></use></svg>
+          </a>
+          <a class="quick-entry-link" href="https://github.com/googlemaps-samples" target="_blank" rel="noopener noreferrer">
+            <span>Google Maps Platform Samples（官方 GitHub）</span>
+            <svg width="13" height="13"><use href="#ic-ext"></use></svg>
+          </a>
+          <a class="quick-entry-link" href="https://developers.google.com/maps/documentation/weather/demo-key" target="_blank" rel="noopener noreferrer">
+            <span>Maps Demo Key（免綁卡測試金鑰）</span>
+            <svg width="13" height="13"><use href="#ic-ext"></use></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- 搜尋與篩選工具列 -->
+      <div class="toolbar no-print">
+        <div class="toolbar-top">
+          <div class="search-wrap">
+            <svg class="search-icon" width="17" height="17"><use href="#ic-search"></use></svg>
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="搜尋 API 名稱、分類、核心功能、應用領域、場景舉例、限制、範例亮點、連結文字..."
+              oninput="handleSearch(this.value)"
+            />
+            <button id="clearSearchBtn" class="search-clear hidden" onclick="clearSearch()" title="清除搜尋">
+              <svg width="15" height="15"><use href="#ic-close"></use></svg>
+            </button>
+          </div>
+
+          <div class="view-toggle" role="group" aria-label="檢視切換">
+            <button id="btnViewCard" class="active" onclick="setViewMode('card')">
+              <svg width="15" height="15"><use href="#ic-grid"></use></svg>
+              <span>卡片</span>
+            </button>
+            <button id="btnViewTable" onclick="setViewMode('table')">
+              <svg width="15" height="15"><use href="#ic-table"></use></svg>
+              <span>表格</span>
+            </button>
+          </div>
+
+          <button class="btn btn-sm" onclick="resetFilters()">重設篩選</button>
+        </div>
+
+        <!-- 7 大分類篩選 -->
+        <div class="chip-group" id="categoryChips"></div>
+
+        <!-- 驗證方式與特殊篩選 -->
+        <div class="chip-group">
+          <span class="chip-label">驗證方式：</span>
+          <button class="chip active" data-auth="all" onclick="setAuthFilter('all')">全部</button>
+          <button class="chip" data-auth="api-key" onclick="setAuthFilter('api-key')">API 金鑰（29）</button>
+          <button class="chip amber" data-auth="oauth-only" onclick="setAuthFilter('oauth-only')">僅 OAuth 2.0（3）</button>
+
+          <span class="chip-label" style="margin-left:8px;">特殊篩選：</span>
+          <button class="chip emerald" id="chipDemo" onclick="toggleSpecial('demo')">含互動 Demo</button>
+          <button class="chip" id="chipSpecial" onclick="toggleSpecial('special')">有特殊限制 / 預覽 / 免費</button>
+          <button class="chip" id="chipSelected" onclick="toggleSpecial('selected')">僅顯示已勾選 (<span id="chipSelectedNum">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="filter-summary">
+        <span id="filterResultText">目前顯示 32 / 32 項服務</span>
+        <span id="comboActiveTag" class="hidden" style="display:inline-flex;align-items:center;gap:6px;">
+          <span class="badge badge-cat" id="comboActiveText"></span>
+          <button class="btn btn-sm" onclick="clearComboFilter()">清除組合篩選</button>
+        </span>
+      </div>
+
+      <!-- 卡片檢視 -->
+      <div id="cardViewContainer" class="cards-grid"></div>
+
+      <!-- 精簡表格檢視（列印時強制顯示） -->
+      <div id="tableViewContainer" class="table-wrap hidden">
+        <table class="api-table">
+          <thead>
+            <tr>
+              <th class="print-col-hide" style="width:52px;text-align:center;">勾選</th>
+              <th style="width:170px;">API / SDK 名稱</th>
+              <th style="width:130px;">分類</th>
+              <th style="width:105px;">驗證方式</th>
+              <th>核心功能與應用場景</th>
+              <th style="width:200px;">範例亮點</th>
+              <th style="width:210px;">官方範例 / Demo 連結</th>
+              <th class="print-col-hide" style="width:74px;text-align:center;">詳情</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="empty-state hidden">
+        <p style="margin:0 0 12px;font-weight:600;color:var(--text-main);">找不到符合條件的 API / SDK</p>
+        <p style="margin:0 0 16px;font-size:0.86rem;">請試著更換搜尋關鍵字或清除篩選條件。</p>
+        <button class="btn btn-primary" onclick="resetFilters()">重設所有篩選</button>
+      </div>
+    </section>
+
+    <!-- 分頁 2：綜合範例與 Demo Key -->
+    <section id="tab-samples" class="hidden">
+      <div class="section-grid" id="comprehensiveSamplesGrid"></div>
+
+      <h2 class="section-title">
+        <span class="badge badge-demo">互動 Demo</span>
+        <span>官方互動 Demo 快捷清單</span>
+      </h2>
+      <div class="cards-grid" id="interactiveDemosGrid"></div>
+    </section>
+
+    <!-- 分頁 3：實務搭配組合 -->
+    <section id="tab-combos" class="hidden">
+      <div class="section-grid" id="combosGrid"></div>
+    </section>
+
+    <!-- 分頁 4：我的金鑰清單與安全檢核 -->
+    <section id="tab-checklist" class="hidden">
+      <div id="oauthWarningBanner" class="warning-banner hidden">
+        <strong>警告：清單中包含僅支援 OAuth 2.0 的服務</strong>
+        <div>不支援 API 金鑰驗證，純前端專案不需勾選，須改用 OAuth 2.0 / 服務帳戶：<span id="oauthWarningNames" style="font-weight:700;"></span></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 style="margin:0;font-size:1.1rem;">我的 API 金鑰勾選清單（<span id="checklistTotalCount">0</span> 項）</h2>
+            <p style="margin:4px 0 0;font-size:0.82rem;color:var(--text-muted);">勾選狀態自動保存於瀏覽器 localStorage</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn btn-primary btn-sm" onclick="copySelectedNames()">
+              <svg width="14" height="14"><use href="#ic-copy"></use></svg>
+              <span>一鍵複製 API 名稱</span>
+            </button>
+            <button class="btn btn-soft btn-sm" onclick="copySelectedMarkdown()">
+              <svg width="14" height="14"><use href="#ic-copy"></use></svg>
+              <span>複製清單＋官方連結（Markdown）</span>
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="clearSelected()">清空清單</button>
+          </div>
+        </div>
+        <div id="selectedListContainer"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <div>
+            <h2 style="margin:0;font-size:1.1rem;">金鑰安全防護檢核清單</h2>
+            <p style="margin:4px 0 0;font-size:0.82rem;color:var(--text-muted);">部署前逐項確認，避免金鑰遭盜用或產生意外費用</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:0.86rem;font-weight:700;color:var(--primary-text);" id="secProgressLabel">0 / 6</span>
+            <button class="btn btn-sm" onclick="resetSecurityChecks()">重設檢核</button>
+          </div>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="secProgressFill"></div>
+        </div>
+        <div id="securityChecklistContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Google Maps Platform 32 項 API / SDK 互動查詢手冊（自包含單一 HTML 版）｜支援深色模式、localStorage 清單保存與 A4 橫向列印
+    </div>
+  </footer>
+
+  <!-- 詳細資訊彈窗 Modal -->
+  <div id="detailModal" class="modal-overlay hidden" onclick="handleModalOverlayClick(event)">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="badges-wrap" id="modalBadges" style="margin-bottom:6px;"></div>
+          <h2 id="modalTitle" style="margin:0;font-size:1.2rem;"></h2>
+        </div>
+        <button class="btn btn-icon" onclick="closeModal()" aria-label="關閉">
+          <svg width="18" height="18"><use href="#ic-close"></use></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal()">關閉</button>
+        <button class="btn btn-primary" id="modalSelectBtn" onclick="toggleSelectFromModal()">加入我的金鑰清單</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知 -->
+  <div id="toast" class="toast">
+    <svg width="16" height="16" style="color:#10b981;"><use href="#ic-check"></use></svg>
+    <span id="toastMsg">已複製</span>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. 完整資料定義
+    // =========================================================
+    const CATEGORIES = [
+      { id: 'display', name: '地圖顯示、3D 與資料管理', count: 10 },
+      { id: 'places', name: '地點資訊、UI 元件與空間統計', count: 3 },
+      { id: 'routes', name: '路線規劃、導航與車隊調度', count: 6 },
+      { id: 'geo', name: '地理定位、地址驗證與基礎資料', count: 5 },
+      { id: 'imagery', name: '街景與空拍影像', count: 3 },
+      { id: 'env', name: '環境、氣象與能源資料', count: 4 },
+      { id: 'ai', name: 'AI 代理整合工具', count: 1 }
+    ];
+
+    const COMPREHENSIVE_SAMPLES = [
+      {
+        title: 'reference-solutions（官方多框架完整網頁範例庫）',
+        tag: '多框架全端範例',
+        url: 'https://github.com/googlemaps-samples/reference-solutions',
+        desc: '收錄多個完整前端與全端應用程式（支援 Vanilla JS、React、Next.js、SvelteKit、Vue、Angular、Node.js、FastAPI），特別推薦裡面的 itinerary-planner（多日東京行程、Time Zone API 時區、最佳化路線與 Places 照片/街景預覽）、neighborhood-discovery（周邊景點搜尋與並排比較）、store-locator（標記群聚與最快抵達路線）以及 logistics-and-routing（Roads API GPS 吸附與即時路況調度）。',
+        chips: ['itinerary-planner', 'neighborhood-discovery', 'store-locator', 'logistics-and-routing', 'React / Vue / Angular / Vanilla JS']
+      },
+      {
+        title: 'Google Maps Platform Samples（官方 GitHub 組織）',
+        tag: '官方開源儲存庫',
+        url: 'https://github.com/googlemaps-samples',
+        desc: '集中維護 40 多個開源範例儲存庫，包含 js-api-samples、android-samples、android-maps3d-samples、android-navigation-samples 與 AI MCP 範例專案。',
+        chips: ['js-api-samples', 'android-samples', 'android-maps3d-samples', 'android-navigation-samples', 'AI MCP']
+      },
+      {
+        title: 'Maps Demo Key（免綁卡測試金鑰說明）',
+        tag: '免綁卡原型測試',
+        url: 'https://developers.google.com/maps/documentation/weather/demo-key',
+        desc: '若只想先跑範例、不想先設定正式計費專案，可用個人 @gmail.com 帳號申請免費原型金鑰，支援的 API（含 Maps JavaScript API、Places UI Kit、Places API (New)、Geocoding v4、Compute Routes、Weather API、Maps Experience agent tools）通常每日各有 100 次免費額度，超過即暫停而不會自動扣款（僅限測試與原型用途）。',
+        chips: ['Maps JavaScript API', 'Places UI Kit', 'Places API (New)', 'Geocoding v4', 'Compute Routes', 'Weather API', 'Maps Experience agent tools']
+      }
+    ];
+
+    const API_DATA = [
+      // 分類 1：地圖顯示、3D 與資料管理（10 項）
+      {
+        id: 1, catId: 'display', name: 'Maps JavaScript API', auth: 'api-key', demo: false, tags: [],
+        desc: '在網頁嵌入可縮放、拖曳的互動式 2D/3D 地圖，支援自訂標記、樣式、幾何範圍（如地理圍欄）以及整合 Places、Routes 等函式庫，是開發網頁地圖工具最核心的項目。',
+        domains: '互動旅遊網頁、房仲網、門市查詢',
+        example: '左欄顯示每日住宿與行程清單、右欄地圖同步切換標記與動線；或在房源網依預算篩選地圖上的圖釘。',
+        note: '前端靜態網頁部署時，務必加上 HTTP 參照網址限制與每日配額上限。',
+        highlight: '涵蓋基礎地圖、事件監聽、進階標記、雲端樣式、3D 地圖、Places (New)、UI Kit、React、Elevation、Street View、deck.gl 與 Terra Draw 繪圖等完整網頁範例。',
+        links: [
+          { label: 'JavaScript 範例總覽', url: 'https://developers.google.com/maps/documentation/javascript/examples' }
+        ]
+      },
+      {
+        id: 2, catId: 'display', name: 'Maps Embed API', auth: 'api-key', demo: false, tags: ['免費不限量'],
+        desc: '透過簡單的 iframe 網址直接將互動地圖或街景嵌入網頁，免寫 JavaScript，適合商家聯絡頁或單純地點展示；目前提供免費且無用量上限。',
+        domains: '商家官網、活動宣傳頁、部落格',
+        example: '在餐廳、診所或活動的「交通資訊」頁直接放入可縮放、可跳轉導航的 iframe 小地圖，免寫 JavaScript。',
+        note: '目前提供免費且無用量上限。',
+        highlight: '附自動 iframe 產生器入口，可直接產出免寫 JavaScript 的互動地圖嵌入碼。',
+        links: [
+          { label: 'Embed 概覽與指南', url: 'https://developers.google.com/maps/documentation/embed/get-started' },
+          { label: '快速入門', url: 'https://developers.google.com/maps/documentation/embed/quickstart' }
+        ]
+      },
+      {
+        id: 3, catId: 'display', name: 'Maps Static API', auth: 'api-key', demo: false, tags: [],
+        desc: '透過 URL 請求回傳「靜態地圖圖片」（不可互動），適合放在 Email、PDF 報表或不需要動態載入的頁面。',
+        domains: 'Email 通知、PDF 報表、列印手冊',
+        example: '在訂房確認信、乘車收據或準備列印成 A4 紙本的行程手冊中，附上一張標有地點與路線的靜態地圖圖片。',
+        note: '回傳靜態圖片，不可拖曳或縮放互動。',
+        highlight: '示範如何以單純 <img> URL 生成靜態地圖圖檔，並說明道路、水域等複雜配色樣式設定。',
+        links: [
+          { label: 'Static 概覽與範例', url: 'https://developers.google.com/maps/documentation/maps-static/overview' },
+          { label: '樣式範例', url: 'https://developers.google.com/maps/documentation/maps-static/cloud-customization/style-examples' }
+        ]
+      },
+      {
+        id: 4, catId: 'display', name: 'Map Tiles API', auth: 'api-key', demo: false, tags: [],
+        desc: '直接取得原始的 2D 地圖圖磚（道路、衛星、地形）、街景圖磚與擬真 3D 圖磚（OGC 3D Tiles 格式），適合搭配 CesiumJS、Unity、Unreal 或 deck.gl 等自訂渲染引擎使用。',
+        domains: '3D 數位孿生、地理視覺化、遊戲',
+        example: '搭配 CesiumJS 或 Unity 渲染整座城市的擬真 3D 衛星景觀，用來做建築日照模擬、飛航視覺化或自訂地圖風格。',
+        note: '需搭配自訂渲染引擎使用。',
+        highlight: '提供 2D 圖磚的 cURL 請求與 JavaScript 經緯度轉圖磚座標函式範例，以及 3D 敘事 / 區域探索實作指南。',
+        links: [
+          { label: 'Map Tiles 文件首頁', url: 'https://developers.google.com/maps/documentation/tile' },
+          { label: '2D 圖磚概覽', url: 'https://developers.google.com/maps/documentation/tile/2d-tiles-overview' }
+        ]
+      },
+      {
+        id: 5, catId: 'display', name: 'Maps SDK for Android', auth: 'api-key', demo: false, tags: [],
+        desc: '在原生 Android App 中嵌入標準互動式地圖。',
+        domains: 'Android 原生 App',
+        example: '在叫車或外送 App 首頁即時顯示司機移動位置與上車點，或在運動 App 記錄跑步軌跡。',
+        note: '限 Android 原生平台。',
+        highlight: '介紹如何複製 android-samples 儲存庫並在 Android Studio 執行 ApiDemos（涵蓋標記、折線、多邊形與 Wear OS）。',
+        links: [
+          { label: 'Android 範例程式碼', url: 'https://developers.google.com/maps/documentation/android-sdk/examples' }
+        ]
+      },
+      {
+        id: 6, catId: 'display', name: 'Maps SDK for iOS', auth: 'api-key', demo: false, tags: [],
+        desc: '在原生 iOS App 中嵌入標準互動式地圖。',
+        domains: 'iPhone / iPad 原生 App',
+        example: '在旅遊或訂房 App 內流暢縮放瀏覽景點與飯店分布，並支援雙指旋轉視角與自訂標記。',
+        note: '限 iOS 原生平台。',
+        highlight: '涵蓋 Swift / Objective-C 的基礎地圖、標記資訊視窗、反向地理編碼與圖形繪製範例專案下載步驟。',
+        links: [
+          { label: 'iOS 範例程式碼', url: 'https://developers.google.com/maps/documentation/ios-sdk/examples' }
+        ]
+      },
+      {
+        id: 7, catId: 'display', name: 'Maps 3D SDK for Android', auth: 'api-key', demo: false, tags: [],
+        desc: '在原生 Android App 內建擬真 3D 地圖體驗，支援 3D 標記、自訂 gLTF 3D 模型與鏡頭運鏡動畫。',
+        domains: '觀光導覽、房地產展示 App',
+        example: '讓使用者在 Android App 中以 3D 俯瞰視角環繞知名地標或建案基地，搭配運鏡動畫與立體標記。',
+        note: '限 Android 原生平台。',
+        highlight: '對應 GitHub 範例專案，示範 Android 擬真 3D 圖磚與鏡頭運鏡體驗。',
+        links: [
+          { label: 'Android 3D 範例總覽', url: 'https://developers.google.com/maps/documentation/maps-3d/android-sdk/samples-overview' }
+        ]
+      },
+      {
+        id: 8, catId: 'display', name: 'Maps 3D SDK for iOS', auth: 'api-key', demo: false, tags: [],
+        desc: '與 Android 版相同，專供原生 iOS App 打造互動式擬真 3D 地圖與樣式化標記。',
+        domains: '觀光導覽、房地產展示 App',
+        example: '在 iOS 賞屋 App 中以擬真 3D 視角檢視新建社區的棟距、景觀遮蔽與周邊道路相對高度。',
+        note: '限 iOS 原生平台。',
+        highlight: '對應官方 GitHub 範例 App，用於測試 iOS 原生 3D 地圖功能。',
+        links: [
+          { label: 'iOS 3D 範例總覽', url: 'https://developers.google.com/maps/documentation/maps-3d/ios-sdk/samples-overview' }
+        ]
+      },
+      {
+        id: 9, catId: 'display', name: 'Map Management API', auth: 'oauth-only', demo: false, tags: ['僅 OAuth 2.0', '免費'],
+        desc: '以程式自動化管理雲端地圖樣式設定（如 StyleConfig、MapConfig 與 Map ID）。目前為免費呼叫（有頻率上限），且僅支援 OAuth 2.0 驗證，不支援 API 金鑰。',
+        domains: '多品牌企業平台、自動化維運',
+        example: '連鎖品牌透過程式腳本，批次建立並更新各分店專屬配色、隱藏干擾圖標的雲端地圖樣式（Map ID）。',
+        note: '不支援 API 金鑰，僅支援 OAuth 2.0 驗證；目前免費呼叫（有頻率上限）。',
+        highlight: '說明如何透過 OAuth 2.0 自動化管理 StyleConfig、MapConfig（Map ID）與圖層關聯。',
+        links: [
+          { label: '概覽', url: 'https://developers.google.com/maps/documentation/mapmanagement/overview' },
+          { label: '快速參考', url: 'https://developers.google.com/maps/documentation/mapmanagement/quick-reference' }
+        ]
+      },
+      {
+        id: 10, catId: 'display', name: 'Maps Datasets API', auth: 'oauth-only', demo: false, tags: ['僅 OAuth 2.0', '免費'],
+        desc: '用來上傳與管理自有地理空間資料集（CSV、GeoJSON、KML 格式），以供地圖進行資料驅動樣式渲染。本身免費，但僅支援 OAuth 2.0 / 服務帳戶驗證，不支援 API 金鑰。',
+        domains: '政府開放資料、保險風險、都更規劃',
+        example: '上傳自有的淹水潛勢區 GeoJSON、門市外送範圍多邊形或全台設備座標 CSV，疊加在地圖上進行著色分析。',
+        note: '不支援 API 金鑰，僅支援 OAuth 2.0 / 服務帳戶驗證；本身免費。',
+        highlight: '說明建立資料集、上傳 CSV / GeoJSON / KML 與搭配資料驅動樣式渲染的流程。',
+        links: [
+          { label: 'Datasets 概覽', url: 'https://developers.google.com/maps/documentation/datasets/overview' }
+        ]
+      },
+      // 分類 2：地點資訊、UI 元件與空間統計（3 項）
+      {
+        id: 11, catId: 'places', name: 'Places API (New)', auth: 'api-key', demo: false, tags: [],
+        desc: '新一代地點查詢服務，可搜尋全球超過 3 億筆地點資料、自動完成建議、營業資訊與評價，並支援 AI 生成的地點摘要。',
+        domains: '旅遊規劃器、餐飲平台、搜尋框',
+        example: '輸入關鍵字時自動補全飯店與景點名稱，一併抓回地址、營業時間、評分與 AI 生成的地點摘要。',
+        note: '前端 JS 範例可同步參考 Maps JS 範例頁的 Places (New) 區段。',
+        highlight: '示範 Text Search、Place Details、Place Photos 的新版 HTTP URL 與 JSON 請求格式（前端 JS 範例可同步看 Maps JS 範例頁的 Places (New) 區段）。',
+        links: [
+          { label: 'Web Service 概覽', url: 'https://developers.google.com/maps/documentation/places/web-service/overview' },
+          { label: 'Maps JS 範例頁', url: 'https://developers.google.com/maps/documentation/javascript/examples' }
+        ]
+      },
+      {
+        id: 12, catId: 'places', name: 'Places UI Kit', auth: 'api-key', demo: false, tags: ['實驗/預覽'],
+        desc: '提供現成、可自訂外觀的前端 UI 元件（如地點詳情卡片、地點清單、自動完成輸入框），能以比直接呼叫 Places API 更低的成本快速整合介面（目前官方文件中仍標註為實驗/預覽階段）。',
+        domains: '網頁快速整合、小型專案',
+        example: '直接嵌入官方現成的地點資訊卡（照片、評分、開放時間），免自己手刻排版就能展示住宿或餐廳細節。',
+        note: '官方文件中仍標註為實驗/預覽階段。',
+        highlight: '示範地點搜尋、自動完成與詳情卡片 Web 元件的 CSS 客製化與串接程式（也可搭配 storefront-sample 完整範例參考）。',
+        links: [
+          { label: '架構與入門指南', url: 'https://developers.google.com/maps/architecture/places-ui-kit-getting-started?hl=zh-cn' },
+          { label: 'JS 概覽', url: 'https://developers.google.com/maps/documentation/javascript/places-ui-kit/overview?hl=zh-cn' },
+          { label: 'storefront-sample 完整範例', url: 'https://github.com/googlemaps-samples/reference-solutions/blob/main/storefront-sample/README.md' }
+        ]
+      },
+      {
+        id: 13, catId: 'places', name: 'Places Aggregate API', auth: 'api-key', demo: false, tags: [],
+        desc: '用於區域密度與分布分析，可依圓形、行政區或多邊形範圍，搭配營業狀態、價位、評分篩選，回傳符合條件的「地點數量」或（數量 100 筆以內時的）Place ID 清單，常用於開店選址與競品分析。',
+        domains: '展店選址、市場研究、商圈分析',
+        example: '評估開咖啡廳前，圈選車站方圓 1 公里多邊形，快速統計該範圍內「營業中且評分 4 顆星以上」的同業家數。',
+        note: '符合條件數量 100 筆以內時可回傳 Place ID 清單。',
+        highlight: '內含「新開咖啡店熱區分析」、「不動產投資周邊機能評估」、「零售外送司機配置」等實戰情境與範例入口。',
+        links: [
+          { label: 'Aggregate 概覽與情境範例', url: 'https://developers.google.com/maps/documentation/places-aggregate/overview' }
+        ]
+      },
+      // 分類 3：路線規劃、導航與車隊調度（6 項）
+      {
+        id: 14, catId: 'routes', name: 'Routes API', auth: 'api-key', demo: true, tags: ['含互動 Demo'],
+        desc: '新一代高效能路線服務（取代舊版 Directions 與 Distance Matrix API），支援即時路況、多種交通方式的路線規劃、距離矩陣與行程時間計算。',
+        domains: '行程排程、距離試算、叫車估價',
+        example: '批次算出「下榻飯店到 5 個周邊景點」分別步行或開車的距離與車程；或在叫車前顯示預估里程與塞車時間。',
+        note: '取代舊版 Directions 與 Distance Matrix API。',
+        highlight: '可直接在網頁輸入座標或 Place ID 即時試算路線並查看對應原始碼。',
+        links: [
+          { label: 'Compute Routes 互動 Demo', url: 'https://developers.google.com/maps/documentation/routes/demo' },
+          { label: 'JS 地圖路線 Demo', url: 'https://developers.google.com/maps/documentation/javascript/routes/demo' }
+        ]
+      },
+      {
+        id: 15, catId: 'routes', name: 'Route Optimization API', auth: 'oauth-only', demo: false, tags: ['僅 OAuth 2.0'],
+        desc: '多站點、多車輛的智慧路線最佳化引擎，可納入時間窗、載重限制與即時路況計算最佳排程（如物流配送）；僅支援 OAuth 2.0 / 服務帳戶驗證，不支援 API 金鑰。',
+        domains: '電商物流、冷鏈配送、到府維修',
+        example: '10 輛貨車要跑 150 個地址，且每位顧客指定不同收貨時段與貨重上限，自動排出整體最省時省油的派車順序。',
+        note: '不支援 API 金鑰，僅支援 OAuth 2.0 / 服務帳戶驗證。',
+        highlight: '提供多站點接送、配送停靠順序最佳化的建模範例與 JSON 結構說明。',
+        links: [
+          { label: '請求與回應範例總覽', url: 'https://developers.google.com/maps/documentation/route-optimization/examples-overview?hl=zh-cn' }
+        ]
+      },
+      {
+        id: 16, catId: 'routes', name: 'Isochrones API', auth: 'api-key', demo: false, tags: ['Preview'],
+        desc: '等時圈分析服務，計算從起點出發在指定時間內（例如開車或步行 30 分鐘）實際可抵達的道路範圍多邊形，適合看房通勤圈或外送範圍劃分。',
+        domains: '看房通勤分析、外送服務圈、選址',
+        example: '以公司或捷運站為起點，畫出「尖峰開車 30 分鐘內」實際可抵達的道路多邊形範圍，用來篩選居住區或免運區。',
+        note: '目前為 Preview 階段。',
+        highlight: '文件詳細說明進/出城方向、交通方式、平滑度與網格精細度的參數範例。',
+        links: [
+          { label: '基本概念（繁中）', url: 'https://developers.google.com/maps/documentation/isochrones/key-concepts?hl=zh-tw' },
+          { label: '概覽', url: 'https://developers.google.com/maps/documentation/isochrones/overview' }
+        ]
+      },
+      {
+        id: 17, catId: 'routes', name: 'Roads API', auth: 'api-key', demo: false, tags: [],
+        desc: '處理道路座標資料，支援將最多 100 個 GPS 軌跡點吸附回實際道路、尋找最近路段，以及查詢路段速限（速限功能需搭配 Asset Tracking 授權）。',
+        domains: '車隊監控、運動紀錄校正',
+        example: '貨車或外送員回傳的 GPS 因高樓遮蔽飄進建物裡時，自動將軌跡吸附回實際道路並對照該路段速限。',
+        note: '路段速限查詢需搭配 Asset Tracking 授權。',
+        highlight: '示範如何將最多 100 筆 GPS 飄移座標點吸附回實際道路（實際視覺化應用可參考 reference-solutions 的 logistics-and-routing）。',
+        links: [
+          { label: 'Snap to Roads 指南', url: 'https://developers.google.com/maps/documentation/roads/snap' },
+          { label: 'reference-solutions 範例庫', url: 'https://github.com/googlemaps-samples/reference-solutions' }
+        ]
+      },
+      {
+        id: 18, catId: 'routes', name: 'Navigation SDK', auth: 'api-key', demo: false, tags: [],
+        desc: '直接在自家行動 App（Android / iOS / Flutter / React Native）內建完整的逐向語音與即時路況導航介面，也可接收來自 Routes API 的路線權杖（Route Token）。',
+        domains: '外送員、叫車與共用車 App',
+        example: '司機不用跳離自家 App，直接在 App 內嵌的畫面看即時路況、聽逐向語音導航並接續下一張訂單。',
+        note: '支援 Android / iOS / Flutter / React Native 行動 App。',
+        highlight: '含 map-sample、navigation-sample 兩個完整 App 與 Kotlin Codelab 實作教學。',
+        links: [
+          { label: 'Android 導航範例', url: 'https://developers.google.com/maps/documentation/navigation/android-sdk/samples' }
+        ]
+      },
+      {
+        id: 19, catId: 'routes', name: 'Navigation Connect API', auth: 'api-key', demo: false, tags: ['平台限制'],
+        desc: '由後端建立行程權杖並喚起手機上的 Google 地圖或 Waze App 進行導航，同時透過 REST 或 Pub/Sub 回傳駕駛即時位置、預計抵達時間（ETA）與剩餘距離；僅支援 Android/iOS 手機 App，不支援網頁瀏覽器或 CarPlay/Android Auto。',
+        domains: '派遣系統、物流後台',
+        example: '司機按「出發」後自動喚起手機上的 Google 地圖或 Waze App 導航，同時把即時位置與預計抵達時間（ETA）回傳後台給收件人追蹤。',
+        note: '僅支援 Android/iOS 手機 App，不支援網頁瀏覽器或 CarPlay/Android Auto。',
+        highlight: '示範如何組裝 Google 地圖或 Waze 啟動連結、夾帶 action_token 與設定返回按鈕。',
+        links: [
+          { label: '快速參考（繁中）', url: 'https://developers.google.com/maps/documentation/navigation/connect/quick-reference?hl=zh-TW' },
+          { label: '啟動導航網址指南', url: 'https://developers.google.com/maps/documentation/navigation/connect/launch-navigation-app?hl=zh-cn' }
+        ]
+      },
+      // 分類 4：地理定位、地址驗證與基礎資料（5 項）
+      {
+        id: 20, catId: 'geo', name: 'Geocoding API', auth: 'api-key', demo: true, tags: ['含互動 Demo'],
+        desc: '雙向轉換「地址 ↔ 經緯度座標」與 Place ID；新版 v4 也能查詢建築物出入口、導航點與建築輪廓等精細資訊。',
+        domains: '批次整理清單、地圖標記轉換',
+        example: '把表格裡整理好的飯店或店家純文字地址轉成經緯度以在地圖上放圖釘，或在使用者點擊地圖時反查對應地址。',
+        note: '無特殊限制；新版 v4 支援建築物出入口與導航點查詢。',
+        highlight: '頁面內嵌可操作 Demo，支援測試新版 SearchDestinations（建築出入口與導航點）及一般正反向地理編碼。',
+        links: [
+          { label: 'v4 概覽與互動 Demo', url: 'https://developers.google.com/maps/documentation/geocoding/geocoding-v4-overview' },
+          { label: 'v3 概覽與地圖 Demo', url: 'https://developers.google.com/maps/documentation/geocoding/guides-v3/overview' }
+        ]
+      },
+      {
+        id: 21, catId: 'geo', name: 'Address Validation API', auth: 'api-key', demo: true, tags: ['含互動 Demo'],
+        desc: '檢查、拆分並修正地址元件（判斷地址是否真實存在、補全遺漏資訊與標準化郵寄格式），並回傳建議座標；美國與波多黎各地區另可選用 USPS CASS 驗證。',
+        domains: '跨境電商、銀行寄送、宅配結帳',
+        example: '買家結帳拼錯路名、漏寫樓層或填錯郵遞區號時即時跳出標準化建議，確認地址是否真實存在以降低退件率。',
+        note: '美國與波多黎各地區另可選用 USPS CASS 驗證。',
+        highlight: '提供互動 Demo 入口，可輸入正確或錯誤地址即時對照修正結果與 JSON 回應格式。',
+        links: [
+          { label: '概覽與 Demo 入口', url: 'https://developers.google.com/maps/documentation/address-validation/overview' }
+        ]
+      },
+      {
+        id: 22, catId: 'geo', name: 'Geolocation API', auth: 'api-key', demo: false, tags: [],
+        desc: '透過基地台、Wi-Fi 存取點（或 IP 備援）推估裝置的概略經緯度與誤差半徑，適合沒有內建 GPS 的物聯網裝置；一般網頁瀏覽器改用 HTML5 定位搭配 Maps JavaScript API 即可。',
+        domains: '物聯網 (IoT)、資產追蹤器',
+        example: '沒有 GPS 模組（或室內收不到衛星）的貨櫃追蹤器、智慧穿戴裝置，透過周遭 Wi-Fi 與基地台估算概略位置。',
+        note: '一般網頁瀏覽器改用 HTML5 定位搭配 Maps JavaScript API 即可。',
+        highlight: '內含基地台與 Wi-Fi 欄位請求的 cURL JSON 範例，以及各語言客戶端函式庫指引。',
+        links: [
+          { label: 'Geolocation 概覽與範例', url: 'https://developers.google.com/maps/documentation/geolocation/overview' }
+        ]
+      },
+      {
+        id: 23, catId: 'geo', name: 'Maps Elevation API', auth: 'api-key', demo: false, tags: [],
+        desc: '查詢全球任一座標或路徑點的海拔高度資料，適合登山、自行車坡度分析或工程規劃。',
+        domains: '登山與自行車路線、工程測量',
+        example: '產生山區健行或單車環島路線的海拔起伏與總爬升坡度圖；也可用於無人機航線高度規劃。',
+        note: '路徑海拔查詢最多 512 點。',
+        highlight: '示範單點及路徑（最多 512 點）海拔高度查詢，亦可搭配 Maps JS 範例頁查看路徑坡度顯示方式。',
+        links: [
+          { label: 'Elevation 概覽', url: 'https://developers.google.com/maps/documentation/elevation/overview' },
+          { label: 'Maps JS 範例頁', url: 'https://developers.google.com/maps/documentation/javascript/examples' }
+        ]
+      },
+      {
+        id: 24, catId: 'geo', name: 'Time Zone API', auth: 'api-key', demo: false, tags: [],
+        desc: '輸入經緯度與時間戳記，回傳該地點對應的時區名稱、UTC 偏移量與日光節約時間（DST）偏移量，適合跨時區行程排程。',
+        domains: '跨國旅遊排程、航班工具、國際會議',
+        example: '輸入各國機場或景點的經緯度與出發日期，自動判斷當地是否處於日光節約時間並換算正確時差與當地時間。',
+        note: '無特殊限制。',
+        highlight: '提供帶座標與時間戳記的完整 HTTP 請求網址範例，回傳時區 ID 與日光節約時間偏移量。',
+        links: [
+          { label: 'Time Zone 概覽', url: 'https://developers.google.com/maps/documentation/timezone/overview' }
+        ]
+      },
+      // 分類 5：街景與空拍影像（3 項）
+      {
+        id: 25, catId: 'imagery', name: 'Street View Static API', auth: 'api-key', demo: false, tags: [],
+        desc: '透過 URL 取得靜態（不可拖曳互動）的街景全景圖或縮圖，適合嵌入列表預覽或列印文件。',
+        domains: '住宿確認頁、PDF 導覽、送貨指引',
+        example: '在飯店清單卡片或紙本旅遊手冊旁，附上一張「飯店大門口街景圖」或「車站出口實景」，方便現場認路。',
+        note: '靜態圖片，不可拖曳互動。',
+        highlight: '提供可直接代入金鑰測試的 400x400 靜態街景圖 URL 請求範例（含 fov、heading、pitch 參數）。',
+        links: [
+          { label: 'Static 概覽與 URL 範例', url: 'https://developers.google.com/maps/documentation/streetview/overview' }
+        ]
+      },
+      {
+        id: 26, catId: 'imagery', name: 'Street View Publish API', auth: 'api-key', demo: false, tags: [],
+        desc: '讓你的應用程式將自行拍攝的 360 度環景照片（含位置、方向與連線資訊）上傳並發布至 Google 地圖公開街景。',
+        domains: '攝影團隊、觀光單位、園區導覽',
+        example: '把自備 360 度相機拍攝的國家公園步道、觀光園區或新闢道路環景照片，上傳串聯發布至 Google 地圖公開街景。',
+        note: '發布內容將公開於 Google 地圖街景。',
+        highlight: '提供免寫程式的 APIs Explorer 互動試用入口與上傳 360 度照片逐步教學。',
+        links: [
+          { label: 'Publish 入門教學', url: 'https://developers.google.com/streetview/publish/getting-started' }
+        ]
+      },
+      {
+        id: 27, catId: 'imagery', name: 'Aerial View API', auth: 'api-key', demo: false, tags: ['僅限美國'],
+        desc: '取得或生成類似空拍機環繞建築的擬真 3D 鳥瞰影片；目前僅支援美國郵政地址，且條款不允許下載或本地快取影片。',
+        domains: '美國地區房仲、飯店官網、保險評估',
+        example: '在美國房源頁或度假村官網嵌入猶如空拍機環繞建築一圈的 3D 鳥瞰影片，遠端呈現街廓與屋頂周邊環境。',
+        note: '僅支援美國郵政地址，且條款不允許下載或本地快取影片。',
+        highlight: '說明美國地址 3D 鳥瞰影片查詢/生成流程，並介紹租屋平台 Rent. 的實際導入案例。',
+        links: [
+          { label: '概覽與呼叫流程', url: 'https://developers.google.com/maps/documentation/aerial-view/overview' },
+          { label: '官方部落格案例', url: 'https://mapsplatform.google.com/resources/blog/create-immersive-cinematic-video-experiences-aerial-view-api/' }
+        ]
+      },
+      // 分類 6：環境、氣象與能源資料（4 項）
+      {
+        id: 28, catId: 'env', name: 'Weather API', auth: 'api-key', demo: true, tags: ['含互動 Demo'],
+        desc: '查詢全球指定座標的即時天氣、最長 240 小時逐時預報、10 天每日預報、過去 24 小時紀錄與劇烈天氣警報（含降雨、紫外線、體感溫度、日出日落等）。',
+        domains: '旅遊行前工具、戶外賽事、智慧農業',
+        example: '在行程網頁裡直接帶出目的地未來 10 天的逐日預報、體感溫度、降雨機率與劇烈天氣警報，協助行李打包與改期判斷。',
+        note: '無特殊限制。',
+        highlight: '首頁附「Weather API demo」與「Transport & Logistics Weather demo」互動展示入口，概覽則彙整即時、240 小時與 10 天預報端點。',
+        links: [
+          { label: 'Weather 首頁與 Demo 入口', url: 'https://developers.google.com/maps/documentation/weather' },
+          { label: 'REST 端點概覽', url: 'https://developers.google.com/maps/documentation/weather/overview' }
+        ]
+      },
+      {
+        id: 29, catId: 'env', name: 'Air Quality API', auth: 'api-key', demo: false, tags: [],
+        desc: '提供超過 100 個國家（500 公尺網格解析度）的即時與預報空氣品質，包含 70 多種 AQI 指標、污染物濃度、健康建議、過去 30 天紀錄、96 小時預報與熱區圖磚。',
+        domains: '運動 App、空氣清淨機聯動、社區看板',
+        example: '即時顯示周邊 PM2.5 / AQI 指數、污染熱區地圖與健康提醒，判斷當天適不適合戶外路跑或開窗換氣。',
+        note: '涵蓋超過 100 個國家（500 公尺網格解析度）。',
+        highlight: '說明即時空氣品質、過去 30 天紀錄、96 小時預報與熱區圖磚端點呼叫流程。',
+        links: [
+          { label: 'Air Quality 概覽', url: 'https://developers.google.com/maps/documentation/air-quality/overview' }
+        ]
+      },
+      {
+        id: 30, catId: 'env', name: 'Pollen API', auth: 'api-key', demo: false, tags: [],
+        desc: '提供超過 65 個國家（1 公里網格解析度）的 5 天每日花粉預報，涵蓋植物種類、花粉指數、健康建議與熱區圖磚。',
+        domains: '過敏健康 App、旅遊提醒、藥妝服務',
+        example: '春季規劃赴日或歐美戶外行程時，提前顯示未來 5 天的花粉類型指數與高風險時段，提醒過敏族群備藥或戴口罩。',
+        note: '涵蓋超過 65 個國家（1 公里網格解析度）。',
+        highlight: '說明 5 天每日花粉預報、植物類型說明與 3 種花粉指數熱區圖磚取得方式。',
+        links: [
+          { label: 'Pollen 概覽', url: 'https://developers.google.com/maps/documentation/pollen/overview' }
+        ]
+      },
+      {
+        id: 31, catId: 'env', name: 'Solar API', auth: 'api-key', demo: true, tags: ['含互動 Demo'],
+        desc: '依據地理空間與建築模型估算屋頂尺寸、日照遮蔽與太陽能發電潛力，也能取得 GeoTIFF 原始輻射與陰影圖層，主要用於太陽能系統規劃。',
+        domains: '太陽能安裝商、綠能評估平台',
+        example: '輸入屋頂地址後自動估算可用面積、周邊遮蔽與日照強度，快速產出可裝設的太陽能板數量與預估發電量。',
+        note: '主要用於屋頂日照與太陽能系統規劃。',
+        highlight: '產品頁提供「Explore demo」可互動試看建築屋頂日照潛力，技術概覽亦提及官方開源 Demo 程式碼。',
+        links: [
+          { label: '產品頁與互動 Demo', url: 'https://mapsplatform.google.com/maps-products/solar/' },
+          { label: '技術概覽', url: 'https://developers.google.com/maps/documentation/solar/overview' }
+        ]
+      },
+      // 分類 7：AI 代理整合工具（1 項）
+      {
+        id: 32, catId: 'ai', name: 'Maps Experience agent tools', auth: 'api-key', demo: false, tags: ['AI / MCP'],
+        desc: '專為大型語言模型（LLM）與 AI Agent 設計的工具集（提供 MCP Server 與 REST 接口），讓 AI 能直接查詢地點與評論摘要、天氣、空氣品質、花粉、路線資訊，以及將文字地名或 Google Maps 網址批次解析為 Place ID（Essentials SKU 原名為 Maps Grounding Lite）。',
+        domains: 'AI 旅遊助理、智慧客服、MCP 自動化',
+        example: '讓 LLM 或 AI Agent 在回答「幫我找出這間飯店附近評價好的餐廳與明天降雨機率」時，能直接串接真實地圖與氣象資料，大幅減少 AI 編造不存在地點的情況。',
+        note: 'Essentials SKU 原名為 Maps Grounding Lite。',
+        highlight: '提供結合 Gemini API + Node.js MCP Server + 3D Google Maps 的全端開源範例 App，以及快速參考頁。',
+        links: [
+          { label: 'AI 代理 MCP 與程式碼範例', url: 'https://developers.google.com/maps/ai/maps-experience-agent-tools' },
+          { label: '完整 MCP 範例專案 (GitHub)', url: 'https://github.com/googlemaps-samples/grounding-lite-mcp-sample-app' },
+          { label: 'Quick Reference', url: 'https://developers.google.com/maps/ai/maps-experience-agent-tools/quick-reference' }
+        ]
+      }
+    ];
+
+    const COMBOS = [
+      {
+        id: 'travel',
+        title: '互動式旅遊地圖 / 住宿景點查詢網頁',
+        tag: '旅遊 / 網頁最常用',
+        desc: 'Maps JavaScript API（畫地圖與標記）＋ Places API (New)（查地點詳情）＋ Geocoding API（地址轉座標）；需要算步行/搭車距離與時間再加 Routes API；若要顯示天氣預報與大門口實景可再補 Weather API、Street View Static API。',
+        requiredIds: [1, 11, 20],
+        optionalIds: [14, 28, 25]
+      },
+      {
+        id: 'realestate',
+        title: '看房通勤圈 / 商圈選址評估工具',
+        tag: '空間分析 / 選址',
+        desc: 'Maps JavaScript API ＋ Isochrones API（畫通勤圈）＋ Places Aggregate API（算周邊設施/同業密度）＋ Maps Datasets API（疊加自有資料圖層，注意需 OAuth 2.0）。',
+        requiredIds: [1, 16, 13, 10],
+        optionalIds: []
+      },
+      {
+        id: 'logistics',
+        title: '外送 / 物流車隊追蹤系統',
+        tag: '行動端 + 後台調度',
+        desc: 'Maps SDK for Android、Maps SDK for iOS ＋ Route Optimization API（多點派車，走 OAuth 2.0）＋ Roads API（校正 GPS 飄移）＋ Navigation Connect API（串接外部導航回傳 ETA）。',
+        requiredIds: [5, 6, 15, 17, 19],
+        optionalIds: []
+      }
+    ];
+
+    const SECURITY_ITEMS = [
+      { id: 's1', title: 'HTTP 參照網址限制（如 GitHub Pages 網域）', desc: '凡放置於前端靜態網頁的 API 金鑰，務必限制允許呼叫的網域來源。' },
+      { id: 's2', title: 'API 限制僅勾選實際使用項目', desc: '遵循最小權限原則，只勾選專案需要的 API，不要全部勾選。' },
+      { id: 's3', title: '設定每日配額上限', desc: '限制單日最大請求數，預防程式異常或遭惡意呼叫時超額。' },
+      { id: 's4', title: '設定雲端預算與通知警報', desc: '在 Google Cloud 帳單設定預算門檻通知，即時掌握異常花費。' },
+      { id: 's5', title: '區分前端 API Key 與後端 OAuth 2.0 服務帳戶', desc: 'Map Management API、Maps Datasets API、Route Optimization API 不支援 API Key，須於後端透過 OAuth 2.0 呼叫。' },
+      { id: 's6', title: '原型測試優先考慮 Maps Demo Key（每日約 100 次免費額度）', desc: '開發測試階段可使用 @gmail.com 申請免綁卡 Demo Key，避免誤觸正式計費。' }
+    ];
+
+    // =========================================================
+    // 2. 狀態與 localStorage
+    // =========================================================
+    const KEY_SELECTED = 'gmp_handbook_selected_v2';
+    const KEY_SECURITY = 'gmp_handbook_security_v2';
+    const KEY_THEME = 'gmp_handbook_theme_v2';
+
+    const state = {
+      activeTab: 'overview',
+      viewMode: 'card',
+      search: '',
+      catId: 'all',
+      auth: 'all',
+      onlyDemo: false,
+      onlySpecial: false,
+      onlySelected: false,
+      comboIds: null,
+      comboTitle: '',
+      selectedIds: JSON.parse(localStorage.getItem(KEY_SELECTED) || '[]'),
+      securityIds: JSON.parse(localStorage.getItem(KEY_SECURITY) || '[]'),
+      modalApiId: null,
+      quickEntryOpen: true
+    };
+
+    function getCat(id) {
+      return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Toast
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // 複製文字
+    function copyText(text, msg = '已複製到剪貼簿') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg);
+      } catch {
+        showToast('複製失敗，請手動選取');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // 主題切換
+    function initTheme() {
+      const saved = localStorage.getItem(KEY_THEME);
+      const isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', isDark);
+      updateThemeIcons(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(KEY_THEME, isDark ? 'dark' : 'light');
+      updateThemeIcons(isDark);
+    }
+
+    function updateThemeIcons(isDark) {
+      document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
+      document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
+    }
+
+    // 分頁切換
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['overview', 'samples', 'combos', 'checklist'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'checklist') renderChecklistTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 快速入口列收合
+    function toggleQuickEntry() {
+      state.quickEntryOpen = !state.quickEntryOpen;
+      document.getElementById('quickEntryBody').classList.toggle('hidden', !state.quickEntryOpen);
+      document.getElementById('quickEntryToggleText').textContent = state.quickEntryOpen ? '收合 ▲' : '展開 ▼';
+    }
+
+    // =========================================================
+    // 3. 篩選與渲染
+    // =========================================================
+    function getFilteredApis() {
+      const q = state.search.trim().toLowerCase();
+      return API_DATA.filter(item => {
+        if (state.comboIds && !state.comboIds.includes(item.id)) return false;
+        if (state.catId !== 'all' && item.catId !== state.catId) return false;
+        if (state.auth !== 'all' && item.auth !== state.auth) return false;
+        if (state.onlyDemo && !item.demo) return false;
+        if (state.onlySpecial && item.tags.length === 0 && !item.demo) return false;
+        if (state.onlySelected && !state.selectedIds.includes(item.id)) return false;
+        if (q) {
+          const catName = getCat(item.catId).name;
+          const linksText = item.links.map(l => l.label + ' ' + l.url).join(' ');
+          const text = [
+            item.name, catName, item.desc, item.domains, item.example,
+            item.note, item.highlight, item.tags.join(' '), linksText
+          ].join(' ').toLowerCase();
+          return text.includes(q);
+        }
+        return true;
+      });
+    }
+
+    function renderCategoryChips() {
+      const wrap = document.getElementById('categoryChips');
+      let html = `<span class="chip-label">分類：</span>`;
+      html += `<button class="chip ${state.catId === 'all' ? 'active' : ''}" onclick="setCatFilter('all')">全部（32）</button>`;
+      CATEGORIES.forEach(c => {
+        html += `<button class="chip ${state.catId === c.id ? 'active' : ''}" onclick="setCatFilter('${c.id}')">${escapeHtml(c.name)}（${c.count}）</button>`;
+      });
+      wrap.innerHTML = html;
+    }
+
+    function renderOverview() {
+      const list = getFilteredApis();
+      document.getElementById('filterResultText').textContent = `目前顯示 ${list.length} / ${API_DATA.length} 項服務`;
+
+      const comboTag = document.getElementById('comboActiveTag');
+      if (state.comboIds) {
+        comboTag.classList.remove('hidden');
+        document.getElementById('comboActiveText').textContent = `組合篩選：${state.comboTitle}`;
+      } else {
+        comboTag.classList.add('hidden');
+      }
+
+      const cardContainer = document.getElementById('cardViewContainer');
+      const tableContainer = document.getElementById('tableViewContainer');
+      const empty = document.getElementById('emptyState');
+
+      if (list.length === 0) {
+        cardContainer.innerHTML = '';
+        document.getElementById('tableBody').innerHTML = '';
+        cardContainer.classList.add('hidden');
+        tableContainer.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      cardContainer.classList.toggle('hidden', state.viewMode !== 'card');
+      tableContainer.classList.toggle('hidden', state.viewMode !== 'table');
+
+      // 卡片檢視
+      cardContainer.innerHTML = list.map(item => {
+        const cat = getCat(item.catId);
+        const checked = state.selectedIds.includes(item.id);
+        const isOAuth = item.auth === 'oauth-only';
+        return `
+          <article class="api-card ${checked ? 'selected' : ''} ${isOAuth ? 'oauth-card' : ''}">
+            <div class="card-body">
+              <div class="card-top">
+                <div class="badges-wrap">
+                  <span class="badge badge-cat">${escapeHtml(cat.name)}</span>
+                  ${isOAuth
+                    ? `<span class="badge badge-oauth">僅 OAuth 2.0</span>`
+                    : `<span class="badge badge-apikey">API 金鑰</span>`}
+                  ${item.demo ? `<span class="badge badge-demo">含互動 Demo</span>` : ''}
+                  ${item.tags.filter(t => t !== '僅 OAuth 2.0' && t !== '含互動 Demo').map(t => `<span class="badge badge-tag">${escapeHtml(t)}</span>`).join('')}
+                </div>
+                <label class="checkbox-label" title="加入 / 移除金鑰清單">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSelect(${item.id})" />
+                  <span>勾選</span>
+                </label>
+              </div>
+
+              <h3 class="card-title"><span class="card-num">#${String(item.id).padStart(2, '0')}</span>${escapeHtml(item.name)}</h3>
+              <p class="card-desc">${escapeHtml(item.desc)}</p>
+
+              <div class="card-meta">
+                <div class="card-meta-row"><strong>應用領域：</strong>${escapeHtml(item.domains)}</div>
+                <div class="card-meta-row"><strong>場景舉例：</strong>${escapeHtml(item.example)}</div>
+                <div class="card-meta-row"><strong>範例亮點：</strong>${escapeHtml(item.highlight)}</div>
+              </div>
+
+              <div class="card-links">
+                ${item.links.map(l => `
+                  <a class="link-pill" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
+                    <span>${escapeHtml(l.label)}</span>
+                    <svg width="11" height="11"><use href="#ic-ext"></use></svg>
+                  </a>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <span style="font-size:0.74rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHtml(item.note)}">${escapeHtml(item.note)}</span>
+              <button class="btn btn-sm" onclick="openModal(${item.id})">詳細資訊</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // 表格檢視（兼 A4 橫向列印）
+      document.getElementById('tableBody').innerHTML = list.map(item => {
+        const cat = getCat(item.catId);
+        const checked = state.selectedIds.includes(item.id);
+        const isOAuth = item.auth === 'oauth-only';
+        return `
+          <tr>
+            <td class="print-col-hide" style="text-align:center;">
+              <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSelect(${item.id})" style="width:16px;height:16px;accent-color:var(--primary);cursor:pointer;" />
+            </td>
+            <td>
+              <strong style="color:var(--text-main);">${escapeHtml(item.name)}</strong>
+              ${item.demo ? `<div style="margin-top:4px;"><span class="badge badge-demo">含互動 Demo</span></div>` : ''}
+            </td>
+            <td>${escapeHtml(cat.name)}</td>
+            <td>
+              ${isOAuth
+                ? `<span class="badge badge-oauth">僅 OAuth 2.0</span>`
+                : `<span class="badge badge-apikey">API 金鑰</span>`}
+            </td>
+            <td>
+              <div style="margin-bottom:4px;color:var(--text-main);">${escapeHtml(item.desc)}</div>
+              <div style="font-size:0.76rem;"><strong>領域：</strong>${escapeHtml(item.domains)}</div>
+              <div style="font-size:0.76rem;"><strong>舉例：</strong>${escapeHtml(item.example)}</div>
+            </td>
+            <td>${escapeHtml(item.highlight)}</td>
+            <td>
+              <div class="card-links">
+                ${item.links.map(l => `
+                  <div>
+                    <a class="link-pill" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
+                      <span>${escapeHtml(l.label)}</span>
+                      <svg width="10" height="10" class="no-print"><use href="#ic-ext"></use></svg>
+                    </a>
+                    <div class="print-url-text">${escapeHtml(l.url)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </td>
+            <td class="print-col-hide" style="text-align:center;">
+              <button class="btn btn-sm" onclick="openModal(${item.id})">詳情</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderSamplesTab() {
+      document.getElementById('comprehensiveSamplesGrid').innerHTML = COMPREHENSIVE_SAMPLES.map(s => `
+        <div class="feature-card">
+          <div class="badges-wrap"><span class="badge badge-cat">${escapeHtml(s.tag)}</span></div>
+          <h3>${escapeHtml(s.title)}</h3>
+          <p>${escapeHtml(s.desc)}</p>
+          <div class="sub-chips">
+            ${s.chips.map(c => `<span class="sub-chip" style="cursor:default;">${escapeHtml(c)}</span>`).join('')}
+          </div>
+          <div class="feature-actions">
+            <a class="btn btn-primary btn-sm" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">
+              <span>直接開啟連結</span>
+              <svg width="13" height="13"><use href="#ic-ext"></use></svg>
+            </a>
+            <button class="btn btn-sm" onclick="copyText('${escapeHtml(s.url)}', '已複製網址')">
+              <svg width="13" height="13"><use href="#ic-copy"></use></svg>
+              <span>複製網址</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      const demos = API_DATA.filter(a => a.demo);
+      document.getElementById('interactiveDemosGrid').innerHTML = demos.map(item => `
+        <div class="api-card">
+          <div class="card-body">
+            <div class="badges-wrap">
+              <span class="badge badge-demo">含互動 Demo</span>
+              <span class="badge badge-cat">${escapeHtml(getCat(item.catId).name)}</span>
+            </div>
+            <h3 class="card-title">${escapeHtml(item.name)}</h3>
+            <p class="card-desc">${escapeHtml(item.highlight)}</p>
+            <div class="card-links">
+              ${item.links.map(l => `
+                <a class="link-pill" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
+                  <span>${escapeHtml(l.label)}</span>
+                  <svg width="11" height="11"><use href="#ic-ext"></use></svg>
+                </a>
+              `).join('')}
+            </div>
+          </div>
+          <div class="card-footer">
+            <span style="font-size:0.74rem;color:var(--text-muted);">線上互動展示</span>
+            <button class="btn btn-sm" onclick="openModal(${item.id})">詳細資訊</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCombosTab() {
+      document.getElementById('combosGrid').innerHTML = COMBOS.map(combo => {
+        const allIds = [...combo.requiredIds, ...combo.optionalIds];
+        return `
+          <div class="feature-card">
+            <div class="badges-wrap"><span class="badge badge-cat">${escapeHtml(combo.tag)}</span></div>
+            <h3>${escapeHtml(combo.title)}</h3>
+            <p>${escapeHtml(combo.desc)}</p>
+            <div>
+              <div style="font-size:0.75rem;font-weight:700;color:var(--text-muted);margin-bottom:6px;">涵蓋 API（點擊查看詳情）</div>
+              <div class="sub-chips">
+                ${allIds.map(id => {
+                  const api = API_DATA.find(a => a.id === id);
+                  return `<button class="sub-chip" onclick="openModal(${api.id})">${escapeHtml(api.name)}${api.auth === 'oauth-only' ? ' ⚠' : ''}</button>`;
+                }).join('')}
+              </div>
+            </div>
+            <div class="feature-actions">
+              <button class="btn btn-sm" onclick="applyComboFilter(${JSON.stringify(allIds)}, '${escapeHtml(combo.title)}')">套用至總覽篩選</button>
+              <button class="btn btn-primary btn-sm" onclick="addComboToSelected(${JSON.stringify(combo.requiredIds)}, '${escapeHtml(combo.title)}')">一鍵加入我的金鑰清單</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChecklistTab() {
+      const selected = state.selectedIds.map(id => API_DATA.find(a => a.id === id)).filter(Boolean);
+      const oauthSelected = selected.filter(a => a.auth === 'oauth-only');
+
+      document.getElementById('checklistTotalCount').textContent = selected.length;
+      const banner = document.getElementById('oauthWarningBanner');
+      if (oauthSelected.length > 0) {
+        banner.classList.remove('hidden');
+        document.getElementById('oauthWarningNames').textContent = oauthSelected.map(a => a.name).join('、');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('selectedListContainer');
+      if (selected.length === 0) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:28px;">尚未勾選任何 API。請前往「全部 API 總覽」或「實務搭配組合」加入項目。</div>`;
+      } else {
+        listEl.innerHTML = selected.map(item => `
+          <div class="selected-row ${item.auth === 'oauth-only' ? 'oauth' : ''}">
+            <div style="flex:1 1 240px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <strong>${escapeHtml(item.name)}</strong>
+                ${item.auth === 'oauth-only' ? `<span class="badge badge-oauth">僅 OAuth 2.0</span>` : `<span class="badge badge-apikey">API 金鑰</span>`}
+              </div>
+              <div class="card-links" style="margin-top:6px;">
+                ${item.links.map(l => `
+                  <a class="link-pill" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
+                    <span>${escapeHtml(l.label)}</span>
+                    <svg width="10" height="10"><use href="#ic-ext"></use></svg>
+                  </a>
+                `).join('')}
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" onclick="openModal(${item.id})">詳情</button>
+              <button class="btn btn-danger btn-sm" onclick="toggleSelect(${item.id})">移除</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 安全檢核清單
+      const secEl = document.getElementById('securityChecklistContainer');
+      secEl.innerHTML = SECURITY_ITEMS.map(s => {
+        const checked = state.securityIds.includes(s.id);
+        return `
+          <label class="security-item ${checked ? 'checked' : ''}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSecurity('${s.id}')" />
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;color:var(--text-main);${checked ? 'text-decoration:line-through;opacity:0.8;' : ''}">${escapeHtml(s.title)}</div>
+              <div style="font-size:0.8rem;color:var(--text-secondary);margin-top:2px;">${escapeHtml(s.desc)}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      const done = state.securityIds.length;
+      const total = SECURITY_ITEMS.length;
+      document.getElementById('secProgressLabel').textContent = `${done} / ${total}`;
+      document.getElementById('secProgressFill').style.width = `${Math.round((done / total) * 100)}%`;
+    }
+
+    function updateCounters() {
+      const n = state.selectedIds.length;
+      document.getElementById('headerCountBadge').textContent = n;
+      document.getElementById('tabCountBadge').textContent = n;
+      document.getElementById('chipSelectedNum').textContent = n;
+    }
+
+    // =========================================================
+    // 4. 篩選、勾選與 Modal 操作
+    // =========================================================
+    function handleSearch(val) {
+      state.search = val;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !val);
+      renderOverview();
+    }
+
+    function clearSearch() {
+      state.search = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderOverview();
+    }
+
+    function setCatFilter(catId) {
+      state.catId = catId;
+      renderCategoryChips();
+      renderOverview();
+    }
+
+    function setAuthFilter(auth) {
+      state.auth = auth;
+      document.querySelectorAll('[data-auth]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.auth === auth);
+      });
+      renderOverview();
+    }
+
+    function toggleSpecial(key) {
+      if (key === 'demo') {
+        state.onlyDemo = !state.onlyDemo;
+        document.getElementById('chipDemo').classList.toggle('active', state.onlyDemo);
+      } else if (key === 'special') {
+        state.onlySpecial = !state.onlySpecial;
+        document.getElementById('chipSpecial').classList.toggle('active', state.onlySpecial);
+      } else if (key === 'selected') {
+        state.onlySelected = !state.onlySelected;
+        document.getElementById('chipSelected').classList.toggle('active', state.onlySelected);
+      }
+      renderOverview();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      document.getElementById('btnViewCard').classList.toggle('active', mode === 'card');
+      document.getElementById('btnViewTable').classList.toggle('active', mode === 'table');
+      renderOverview();
+    }
+
+    function resetFilters() {
+      state.search = '';
+      state.catId = 'all';
+      state.auth = 'all';
+      state.onlyDemo = false;
+      state.onlySpecial = false;
+      state.onlySelected = false;
+      state.comboIds = null;
+      state.comboTitle = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('chipDemo').classList.remove('active');
+      document.getElementById('chipSpecial').classList.remove('active');
+      document.getElementById('chipSelected').classList.remove('active');
+      document.querySelectorAll('[data-auth]').forEach(btn => btn.classList.toggle('active', btn.dataset.auth === 'all'));
+      renderCategoryChips();
+      renderOverview();
+    }
+
+    function applyComboFilter(ids, title) {
+      resetFilters();
+      state.comboIds = ids;
+      state.comboTitle = title;
+      switchTab('overview');
+      renderOverview();
+    }
+
+    function clearComboFilter() {
+      state.comboIds = null;
+      state.comboTitle = '';
+      renderOverview();
+    }
+
+    function addComboToSelected(ids, title) {
+      state.selectedIds = Array.from(new Set([...state.selectedIds, ...ids]));
+      localStorage.setItem(KEY_SELECTED, JSON.stringify(state.selectedIds));
+      updateCounters();
+      renderOverview();
+      showToast(`已套用「${title}」到金鑰清單`);
+    }
+
+    function toggleSelect(id) {
+      if (state.selectedIds.includes(id)) {
+        state.selectedIds = state.selectedIds.filter(x => x !== id);
+      } else {
+        state.selectedIds.push(id);
+      }
+      localStorage.setItem(KEY_SELECTED, JSON.stringify(state.selectedIds));
+      updateCounters();
+      renderOverview();
+      if (state.activeTab === 'checklist') renderChecklistTab();
+      if (state.modalApiId === id) updateModalSelectBtn(id);
+    }
+
+    function clearSelected() {
+      if (state.selectedIds.length === 0) return;
+      state.selectedIds = [];
+      localStorage.setItem(KEY_SELECTED, '[]');
+      updateCounters();
+      renderOverview();
+      renderChecklistTab();
+      showToast('已清空金鑰清單');
+    }
+
+    function copySelectedNames() {
+      if (state.selectedIds.length === 0) {
+        showToast('清單目前是空的');
+        return;
+      }
+      const names = state.selectedIds.map(id => API_DATA.find(a => a.id === id)?.name).filter(Boolean).join('\n');
+      copyText(names, `已複製 ${state.selectedIds.length} 項 API 名稱`);
+    }
+
+    function copySelectedMarkdown() {
+      if (state.selectedIds.length === 0) {
+        showToast('清單目前是空的');
+        return;
+      }
+      const lines = state.selectedIds.map(id => {
+        const a = API_DATA.find(x => x.id === id);
+        if (!a) return '';
+        const linkStr = a.links.map(l => `[${l.label}](${l.url})`).join(' / ');
+        const authStr = a.auth === 'oauth-only' ? '（僅 OAuth 2.0）' : '';
+        return `- **${a.name}**${authStr}：${linkStr}`;
+      }).filter(Boolean).join('\n');
+      copyText(lines, '已複製 Markdown 清單＋官方連結');
+    }
+
+    function toggleSecurity(id) {
+      if (state.securityIds.includes(id)) {
+        state.securityIds = state.securityIds.filter(x => x !== id);
+      } else {
+        state.securityIds.push(id);
+      }
+      localStorage.setItem(KEY_SECURITY, JSON.stringify(state.securityIds));
+      renderChecklistTab();
+    }
+
+    function resetSecurityChecks() {
+      state.securityIds = [];
+      localStorage.setItem(KEY_SECURITY, '[]');
+      renderChecklistTab();
+      showToast('已重設安全檢核');
+    }
+
+    // Modal
+    function openModal(id) {
+      const item = API_DATA.find(a => a.id === id);
+      if (!item) return;
+      state.modalApiId = id;
+      const cat = getCat(item.catId);
+      const isOAuth = item.auth === 'oauth-only';
+
+      document.getElementById('modalBadges').innerHTML = `
+        <span class="badge badge-cat">${escapeHtml(cat.name)}</span>
+        ${isOAuth ? `<span class="badge badge-oauth">僅 OAuth 2.0</span>` : `<span class="badge badge-apikey">API 金鑰</span>`}
+        ${item.demo ? `<span class="badge badge-demo">含互動 Demo</span>` : ''}
+        ${item.tags.filter(t => t !== '僅 OAuth 2.0' && t !== '含互動 Demo').map(t => `<span class="badge badge-tag">${escapeHtml(t)}</span>`).join('')}
+      `;
+      document.getElementById('modalTitle').textContent = `#${String(item.id).padStart(2, '0')} ${item.name}`;
+
+      document.getElementById('modalBody').innerHTML = `
+        ${isOAuth ? `
+          <div class="warning-banner" style="margin:0;">
+            <strong>驗證方式警告：僅支援 OAuth 2.0</strong>
+            <div>此服務不支援 API 金鑰驗證，純前端專案不需勾選，須改用 OAuth 2.0 / 服務帳戶。</div>
+          </div>
+        ` : ''}
+        <div class="modal-section">
+          <div class="modal-section-label">核心功能</div>
+          <div>${escapeHtml(item.desc)}</div>
+        </div>
+        <div class="modal-section">
+          <div class="modal-section-label">常見應用領域</div>
+          <div>${escapeHtml(item.domains)}</div>
+        </div>
+        <div class="modal-section">
+          <div class="modal-section-label">具體場景舉例</div>
+          <div>${escapeHtml(item.example)}</div>
+        </div>
+        <div class="modal-section">
+          <div class="modal-section-label">限制與備註</div>
+          <div>${escapeHtml(item.note)}</div>
+        </div>
+        <div class="modal-section">
+          <div class="modal-section-label">範例亮點</div>
+          <div>${escapeHtml(item.highlight)}</div>
+        </div>
+        <div class="modal-section">
+          <div class="modal-section-label">官方範例 / Demo 連結清單</div>
+          ${item.links.map(l => `
+            <div class="modal-link-item">
+              <div style="flex:1 1 260px;min-width:0;">
+                <div style="font-weight:700;font-size:0.86rem;color:var(--text-main);">${escapeHtml(l.label)}</div>
+                <div class="modal-link-url">${escapeHtml(l.url)}</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <a class="btn btn-primary btn-sm" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
+                  <span>開啟</span>
+                  <svg width="12" height="12"><use href="#ic-ext"></use></svg>
+                </a>
+                <button class="btn btn-sm" onclick="copyText('${escapeHtml(l.url)}', '已複製連結網址')">
+                  <svg width="12" height="12"><use href="#ic-copy"></use></svg>
+                  <span>複製</span>
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      updateModalSelectBtn(id);
+      document.getElementById('detailModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function updateModalSelectBtn(id) {
+      const btn = document.getElementById('modalSelectBtn');
+      const selected = state.selectedIds.includes(id);
+      btn.textContent = selected ? '從金鑰清單移除' : '加入我的金鑰清單';
+      btn.className = selected ? 'btn btn-danger' : 'btn btn-primary';
+    }
+
+    function toggleSelectFromModal() {
+      if (state.modalApiId !== null) toggleSelect(state.modalApiId);
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+      document.body.style.overflow = '';
+      state.modalApiId = null;
+    }
+
+    function handleModalOverlayClick(e) {
+      if (e.target.id === 'detailModal') closeModal();
+    }
+
+    function handlePrint() {
+      if (state.activeTab !== 'overview') switchTab('overview');
+      setTimeout(() => window.print(), 100);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // 初始化
+    window.onload = function () {
+      initTheme();
+      renderCategoryChips();
+      renderOverview();
+      renderSamplesTab();
+      renderCombosTab();
+      renderChecklistTab();
+      updateCounters();
+    };
+  </script>
+</body>
+</html>
